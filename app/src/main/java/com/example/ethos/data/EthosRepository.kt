@@ -104,6 +104,10 @@ class EthosRepository(
                 updatedAt = now,
             ),
         )
+        // Done today: a reminder notification for this habit that is still shown is no longer needed.
+        if (status == LogStatus.COMPLETED && date == LocalDate.now()) {
+            reminders.getAll().filter { it.habitId == habitId }.forEach { scheduler.dismissNotification(it.id) }
+        }
     }
 
     // ---- Reminders ----

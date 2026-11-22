@@ -112,10 +112,11 @@ class ReminderReceiver : BroadcastReceiver() {
             ReminderScheduler.ACTION_FIRE, ReminderScheduler.ACTION_FIRE_SNOOZED -> {
                 if (!reminder.isEnabled) return
                 val habit = reminder.habitId?.let { container.repository.getHabit(it) }?.habit
-                // Habit-bound reminders stay silent for archived habits.
-                if (reminder.habitId == null || (habit != null && !habit.isArchived)) {
-                    val canComplete = habit != null && habit.type == HabitType.BUILD &&
-                        container.repository.statusOn(habit.id, LocalDate.now()) != LogStatus.COMPLETED
+                // Habit-bound reminders stay silent for archived habits and for habits already done today.
+                val doneToday = habit != null &&
+                    container.repository.statusOn(habit.id, LocalDate.now()) == LogStatus.COMPLETED
+                if (reminder.habitId == null || (habit != null && !habit.isArchived && !doneToday)) {
+                    val canComplete = habit != null && habit.type == HabitType.BUILD
                     ReminderNotifier.show(app, reminder, habit?.title, canComplete)
                 }
                 if (action == ReminderScheduler.ACTION_FIRE) {

@@ -41,6 +41,11 @@ class ReminderScheduler(private val context: Context) {
         )
     }
 
+    /** Removes a reminder notification that is currently shown (alarms stay scheduled). */
+    fun dismissNotification(reminderId: Long) {
+        androidx.core.app.NotificationManagerCompat.from(context).cancel(reminderId.toInt())
+    }
+
     fun cancel(reminderId: Long) {
         alarmManager.cancel(pendingIntent(reminderId, ACTION_FIRE, REGULAR_OFFSET))
         alarmManager.cancel(pendingIntent(reminderId, ACTION_FIRE_SNOOZED, SNOOZE_OFFSET))
