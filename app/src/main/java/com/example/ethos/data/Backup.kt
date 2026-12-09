@@ -10,7 +10,6 @@ data class BackupSnapshot(
     val reminders: List<Reminder>,
     val notes: List<HabitNote>,
     val exceptions: List<HabitException> = emptyList(),
-    val routines: List<Routine> = emptyList(),
 )
 
 /** Plain JSON backup. Ids are kept so that all relations survive a restore. */
@@ -66,9 +65,6 @@ object BackupJson {
                 .put("pausedUntil", r.pausedUntil ?: JSONObject.NULL)
                 .put("maxPerDay", r.maxPerDay ?: JSONObject.NULL)
         })
-        root.put("routines", array(s.routines) { r ->
-            JSONObject().put("id", r.id).put("title", r.title).put("steps", r.steps).put("sortOrder", r.sortOrder)
-        })
         return root.toString(2)
     }
 
@@ -121,12 +117,6 @@ object BackupJson {
                     id = o.getLong("id"), habitId = o.getLong("habitId"), originDate = o.getString("originDate"),
                     kind = ExceptionKind.valueOf(o.getString("kind")), targetDate = o.str("targetDate"),
                     createdAt = o.getLong("createdAt"),
-                )
-            },
-            routines = root.optJSONArray("routines")?.objects().orEmpty().map { o ->
-                Routine(
-                    id = o.getLong("id"), title = o.getString("title"),
-                    steps = o.optString("steps"), sortOrder = o.optInt("sortOrder"),
                 )
             },
             notes = root.optJSONArray("notes")?.objects().orEmpty().map { o ->

@@ -10,8 +10,6 @@ import com.example.ethos.ui.habits.HabitEditViewModel
 import com.example.ethos.ui.habits.HabitsViewModel
 import com.example.ethos.ui.reminders.ReminderEditViewModel
 import com.example.ethos.ui.reminders.RemindersViewModel
-import com.example.ethos.ui.routines.RoutineEditViewModel
-import com.example.ethos.ui.routines.RoutinesViewModel
 import com.example.ethos.ui.settings.SettingsViewModel
 import com.example.ethos.ui.stats.HabitDetailViewModel
 import com.example.ethos.ui.stats.NotesViewModel
@@ -32,7 +30,5 @@ object AppViewModelProvider {
         initializer { RemindersViewModel(repository()) }
         initializer { ReminderEditViewModel(repository(), createSavedStateHandle()) }
         initializer { SettingsViewModel(app()) }
-        initializer { RoutinesViewModel(repository()) }
-        initializer { RoutineEditViewModel(repository(), createSavedStateHandle()) }
     }
 }

@@ -28,7 +28,6 @@ class EthosRepository(
     private val reminders = db.reminderDao()
     private val notes = db.noteDao()
     private val exceptions = db.exceptionDao()
-    private val routines = db.routineDao()
 
     // ---- Habits ----
     fun observeActiveHabits(): Flow<List<HabitWithSchedule>> = habits.observeHabits(false)
@@ -81,22 +80,6 @@ class EthosRepository(
     suspend fun swapOrder(a: Habit, b: Habit) = db.withTransaction {
         habits.setSortOrder(a.id, b.sortOrder)
         habits.setSortOrder(b.id, a.sortOrder)
-    }
-
-    // ---- Routines ----
-    fun observeRoutines(): Flow<List<Routine>> = routines.observeAll()
-    suspend fun getRoutine(id: Long): Routine? = routines.getById(id)
-
-    suspend fun saveRoutine(routine: Routine) {
-        if (routine.id == 0L) routines.insert(routine.copy(sortOrder = routines.nextSortOrder()))
-        else routines.update(routine)
-    }
-
-    suspend fun deleteRoutine(id: Long) = routines.deleteById(id)
-
-    suspend fun swapRoutineOrder(a: Routine, b: Routine) = db.withTransaction {
-        routines.setSortOrder(a.id, b.sortOrder)
-        routines.setSortOrder(b.id, a.sortOrder)
     }
 
     // ---- Logs ----
@@ -243,7 +226,6 @@ class EthosRepository(
         reminders = reminders.getAll(),
         notes = notes.getAll(),
         exceptions = exceptions.getAll(),
-        routines = routines.getAll(),
     )
 
     /** Replaces all data with the snapshot. Rows pointing to unknown habits are skipped. */
@@ -259,8 +241,6 @@ class EthosRepository(
             notes.insertAll(s.notes.filter { it.habitId in ids })
             exceptions.insertAll(s.exceptions.filter { it.habitId in ids })
             reminders.insertAll(s.reminders.filter { it.habitId == null || it.habitId in ids })
-            routines.deleteAll()
-            routines.insertAll(s.routines)
         }
         rescheduleAll()
     }

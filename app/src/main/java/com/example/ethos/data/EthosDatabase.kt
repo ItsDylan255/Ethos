@@ -10,9 +10,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Habit::class, HabitSchedule::class, HabitLog::class, Reminder::class, HabitNote::class,
-        HabitException::class, Routine::class,
+        HabitException::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class EthosDatabase : RoomDatabase() {
@@ -21,7 +21,6 @@ abstract class EthosDatabase : RoomDatabase() {
     abstract fun reminderDao(): ReminderDao
     abstract fun noteDao(): NoteDao
     abstract fun exceptionDao(): ExceptionDao
-    abstract fun routineDao(): RoutineDao
 
     companion object {
         /**
@@ -165,7 +164,7 @@ abstract class EthosDatabase : RoomDatabase() {
             }
         }
 
-        /** v6 -> v7: simple routine checklists. Purely additive. */
+        /** v6 -> v7: simple routine checklists (removed again in v8). */
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -178,10 +177,17 @@ abstract class EthosDatabase : RoomDatabase() {
             }
         }
 
+        /** v7 -> v8: the routines feature was removed again; drops its table. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS routines")
+            }
+        }
+
         // No fallbackToDestructiveMigration: add explicit Migrations when the schema changes.
         fun create(context: Context): EthosDatabase =
             Room.databaseBuilder(context, EthosDatabase::class.java, "ethos.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build()
     }
 }

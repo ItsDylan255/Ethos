@@ -285,21 +285,4 @@
     <string name="csv_type_avoid">Break</string>
     <string name="csv_yes">yes</string>
     <string name="csv_no">no</string>
-
-    <!-- Routines -->
-    <string name="tab_routines">Routines</string>
-    <string name="add_routine">Add routine</string>
-    <string name="routines_empty">No routines yet.
-A routine is a simple list, for example your morning or evening routine. Tap a step to cross it off.</string>
-    <string name="routine_new_title">New routine</string>
-    <string name="routine_edit_title">Edit routine</string>
-    <string name="routine_title_hint">Morning routine</string>
-    <string name="routine_steps">Steps</string>
-    <string name="routine_steps_hint">Get up
-Bathroom
-Breakfast</string>
-    <string name="routine_steps_help">One step per line</string>
-    <string name="routine_no_steps">No steps yet. Tap to add some.</string>
-    <string name="routine_reset">Uncross all</string>
-    <string name="delete_routine_title">Delete “%1$s”?</string>
 </resources>

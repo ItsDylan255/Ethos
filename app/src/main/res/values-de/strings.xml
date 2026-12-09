@@ -279,21 +279,4 @@
     <string name="csv_type_avoid">Ablegen</string>
     <string name="csv_yes">ja</string>
     <string name="csv_no">nein</string>
-
-    <!-- Routinen -->
-    <string name="tab_routines">Routinen</string>
-    <string name="add_routine">Routine hinzufügen</string>
-    <string name="routines_empty">Noch keine Routinen.
-Eine Routine ist eine einfache Liste, zum Beispiel deine Morgen- oder Abendroutine. Tippe auf einen Schritt, um ihn durchzustreichen.</string>
-    <string name="routine_new_title">Neue Routine</string>
-    <string name="routine_edit_title">Routine bearbeiten</string>
-    <string name="routine_title_hint">Morgenroutine</string>
-    <string name="routine_steps">Schritte</string>
-    <string name="routine_steps_hint">Aufstehen
-Bad
-Frühstücken</string>
-    <string name="routine_steps_help">Ein Schritt pro Zeile</string>
-    <string name="routine_no_steps">Noch keine Schritte. Tippen zum Hinzufügen.</string>
-    <string name="routine_reset">Alle zurücksetzen</string>
-    <string name="delete_routine_title">„%1$s“ löschen?</string>
 </resources>

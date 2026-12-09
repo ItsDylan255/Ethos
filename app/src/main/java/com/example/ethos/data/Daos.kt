@@ -166,28 +166,3 @@ interface ExceptionDao {
     @Query("SELECT * FROM habit_exceptions") suspend fun getAll(): List<HabitException>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(list: List<HabitException>)
 }
-
-@Dao
-interface RoutineDao {
-    @Query("SELECT * FROM routines ORDER BY sortOrder, id")
-    fun observeAll(): Flow<List<Routine>>
-
-    @Query("SELECT * FROM routines WHERE id = :id")
-    suspend fun getById(id: Long): Routine?
-
-    @Query("SELECT COALESCE(MAX(sortOrder), -1) + 1 FROM routines")
-    suspend fun nextSortOrder(): Int
-
-    @Insert suspend fun insert(routine: Routine): Long
-    @Update suspend fun update(routine: Routine)
-
-    @Query("UPDATE routines SET sortOrder = :order WHERE id = :id")
-    suspend fun setSortOrder(id: Long, order: Int)
-
-    @Query("DELETE FROM routines WHERE id = :id") suspend fun deleteById(id: Long)
-
-    // Backup / restore
-    @Query("SELECT * FROM routines") suspend fun getAll(): List<Routine>
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(list: List<Routine>)
-    @Query("DELETE FROM routines") suspend fun deleteAll()
-}
