@@ -159,4 +159,37 @@ class LogicTest {
         assertEquals(LocalDateTime.of(2026, 10, 11, 8, 0).atZone(zone).toInstant(), nextDailyOccurrence(at8, morning, zone))
         assertEquals(LocalDateTime.of(2026, 10, 12, 8, 0).atZone(zone).toInstant(), nextDailyOccurrence(at8, evening, zone))
     }
+
+    // ---- Persistent reminders ----
+
+    private val utc = ZoneId.of("UTC")
+    private fun utcAt(d: Int, h: Int, m: Int = 0) = LocalDateTime.of(2026, 10, d, h, m).atZone(utc).toInstant()
+    private fun persistent(start: String = "07:00", end: String = "09:00", days: String = "1,2,3,4,5,6,7", paused: Long? = null) =
+        Reminder(id = 1, mode = ReminderMode.PERSISTENT, startTime = start, endTime = end, weekdays = days, pausedUntil = paused)
+
+    @Test
+    fun persistentFiresAtWindowStart() {
+        // 2026-10-12 is a Monday.
+        assertEquals(utcAt(12, 7), ReminderPlanner.nextTrigger(persistent(), utcAt(12, 6), utc))
+        assertEquals(utcAt(13, 7), ReminderPlanner.nextTrigger(persistent(), utcAt(12, 7, 30), utc))
+    }
+
+    @Test
+    fun persistentActiveWindow() {
+        assertEquals(utcAt(12, 9), ReminderPlanner.activeWindowEnd(persistent(), utcAt(12, 7, 30), utc))
+        assertEquals(null, ReminderPlanner.activeWindowEnd(persistent(), utcAt(12, 9), utc))
+        assertEquals(null, ReminderPlanner.activeWindowEnd(persistent(), utcAt(12, 6, 59), utc))
+        // Not on this weekday (only Tuesday).
+        assertEquals(null, ReminderPlanner.activeWindowEnd(persistent(days = "2"), utcAt(12, 8), utc))
+        // Paused.
+        assertEquals(null, ReminderPlanner.activeWindowEnd(persistent(paused = utcAt(13, 0).toEpochMilli()), utcAt(12, 8), utc))
+    }
+
+    @Test
+    fun persistentWindowAcrossMidnight() {
+        val night = persistent(start = "22:00", end = "06:00", days = "1") // Monday night
+        assertEquals(utcAt(13, 6), ReminderPlanner.activeWindowEnd(night, utcAt(12, 23), utc))
+        assertEquals(utcAt(13, 6), ReminderPlanner.activeWindowEnd(night, utcAt(13, 5), utc))
+        assertEquals(null, ReminderPlanner.activeWindowEnd(night, utcAt(13, 23), utc))
+    }
 }

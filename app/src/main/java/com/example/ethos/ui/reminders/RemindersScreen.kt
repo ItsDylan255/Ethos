@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ethos.R
+import com.example.ethos.domain.ReminderPlanner
 import com.example.ethos.ui.AppViewModelProvider
 import com.example.ethos.ui.components.EmptyState
 import com.example.ethos.ui.components.EthosCard
@@ -86,9 +87,11 @@ private fun ReminderCard(item: ReminderItem, vm: RemindersViewModel, onClick: ()
     var menu by remember { mutableStateOf(false) }
     val now = System.currentTimeMillis()
     val paused = r.pausedUntil != null && r.pausedUntil > now
+    val activeUntil = ReminderPlanner.activeWindowEnd(r, Instant.ofEpochMilli(now))
     val (status, statusColor) = when {
         !r.isEnabled -> stringResource(R.string.reminder_off) to cs.onSurfaceVariant
         paused -> stringResource(R.string.reminder_paused_until, fmt(r.pausedUntil!!)) to cs.tertiary
+        activeUntil != null -> stringResource(R.string.reminder_active_until, r.endTime) to cs.primary
         r.nextTriggerAt != null -> stringResource(R.string.reminder_next, fmt(r.nextTriggerAt)) to cs.primary
         else -> stringResource(R.string.reminder_nothing) to cs.onSurfaceVariant
     }

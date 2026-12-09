@@ -49,6 +49,25 @@ class ReminderScheduler(private val context: Context) {
     fun cancel(reminderId: Long) {
         alarmManager.cancel(pendingIntent(reminderId, ACTION_FIRE, REGULAR_OFFSET))
         alarmManager.cancel(pendingIntent(reminderId, ACTION_FIRE_SNOOZED, SNOOZE_OFFSET))
+        cancelPersistentEnd(reminderId)
+    }
+
+    /** PERSISTENT: shows (or silently refreshes) the ongoing notification. */
+    fun showPersistent(reminder: Reminder, habitTitle: String?, canComplete: Boolean, silent: Boolean) {
+        ReminderNotifier.show(context, reminder, habitTitle, canComplete, persistent = true, silent = silent)
+    }
+
+    /** PERSISTENT: removes the ongoing notification at [atMillis] (end of the time window). */
+    fun schedulePersistentEnd(reminderId: Long, atMillis: Long) {
+        alarmManager.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            atMillis,
+            pendingIntent(reminderId, ACTION_PERSISTENT_END, PERSISTENT_END_OFFSET),
+        )
+    }
+
+    fun cancelPersistentEnd(reminderId: Long) {
+        alarmManager.cancel(pendingIntent(reminderId, ACTION_PERSISTENT_END, PERSISTENT_END_OFFSET))
     }
 
     private fun pendingIntent(id: Long, action: String, offset: Long): PendingIntent {
@@ -73,5 +92,10 @@ class ReminderScheduler(private val context: Context) {
         const val NOTIFICATION_SNOOZE_OFFSET = 2_000_000L
         const val ACTION_DONE = "com.example.ethos.REMINDER_DONE"
         const val NOTIFICATION_DONE_OFFSET = 3_000_000L
+        const val ACTION_PERSISTENT_END = "com.example.ethos.REMINDER_PERSISTENT_END"
+        const val PERSISTENT_END_OFFSET = 4_000_000L
+        /** Sent when the user swipes a persistent notification away; it is shown again. */
+        const val ACTION_PERSISTENT_DISMISSED = "com.example.ethos.REMINDER_PERSISTENT_DISMISSED"
+        const val NOTIFICATION_DISMISSED_OFFSET = 5_000_000L
     }
 }

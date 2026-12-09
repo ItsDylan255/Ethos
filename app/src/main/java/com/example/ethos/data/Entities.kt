@@ -10,7 +10,8 @@ import androidx.room.Relation
 enum class HabitType { BUILD, AVOID }
 enum class RecurrenceType { DAILY, WEEKDAYS, TIMES_PER_WEEK }
 enum class LogStatus { COMPLETED, FAILED }
-enum class ReminderMode { FIXED_TIMES, FIXED_INTERVAL, RANDOM_INTERVAL }
+/** PERSISTENT: one ongoing notification from startTime to endTime that cannot be swiped away. */
+enum class ReminderMode { FIXED_TIMES, FIXED_INTERVAL, RANDOM_INTERVAL, PERSISTENT }
 enum class ExceptionKind { SKIPPED, MOVED }
 
 @Entity(tableName = "habits")
@@ -183,3 +184,15 @@ fun parseDays(csv: String?): Set<Int> =
     csv.orEmpty().split(",").mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..7 }.toSet()
 
 fun daysToCsv(days: Set<Int>): String = days.sorted().joinToString(",")
+
+/** A simple checklist such as a morning routine. Not tracked: ticking steps off is not stored. */
+@Entity(tableName = "routines")
+data class Routine(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    /** One step per line. */
+    val steps: String = "",
+    val sortOrder: Int = 0,
+) {
+    val stepList: List<String> get() = steps.lines().map { it.trim() }.filter { it.isNotEmpty() }
+}

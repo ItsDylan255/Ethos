@@ -203,6 +203,9 @@
     <string name="mode_fixed">Fixed times</string>
     <string name="mode_interval">Interval</string>
     <string name="mode_random">Random interval</string>
+    <string name="mode_persistent">Persistent</string>
+    <string name="persistent_help">Stays in the notification bar for the whole time window and cannot be swiped away. It disappears at the end time, or when you tap “Done” on a habit reminder.</string>
+    <string name="reminder_active_until">Active until %1$s</string>
     <string name="times">Times</string>
     <string name="add_time">+ Time</string>
     <string name="every">Every</string>
@@ -282,4 +285,21 @@
     <string name="csv_type_avoid">Break</string>
     <string name="csv_yes">yes</string>
     <string name="csv_no">no</string>
+
+    <!-- Routines -->
+    <string name="tab_routines">Routines</string>
+    <string name="add_routine">Add routine</string>
+    <string name="routines_empty">No routines yet.
+A routine is a simple list, for example your morning or evening routine. Tap a step to cross it off.</string>
+    <string name="routine_new_title">New routine</string>
+    <string name="routine_edit_title">Edit routine</string>
+    <string name="routine_title_hint">Morning routine</string>
+    <string name="routine_steps">Steps</string>
+    <string name="routine_steps_hint">Get up
+Bathroom
+Breakfast</string>
+    <string name="routine_steps_help">One step per line</string>
+    <string name="routine_no_steps">No steps yet. Tap to add some.</string>
+    <string name="routine_reset">Uncross all</string>
+    <string name="delete_routine_title">Delete “%1$s”?</string>
 </resources>

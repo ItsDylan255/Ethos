@@ -201,6 +201,9 @@
     <string name="mode_fixed">Feste Uhrzeiten</string>
     <string name="mode_interval">Intervall</string>
     <string name="mode_random">Zufälliges Intervall</string>
+    <string name="mode_persistent">Dauerhaft</string>
+    <string name="persistent_help">Bleibt im ganzen Zeitraum in der Benachrichtigungsleiste und lässt sich nicht wegwischen. Sie verschwindet zur Endzeit oder wenn du bei einer Habit-Erinnerung auf „Erledigt“ tippst.</string>
+    <string name="reminder_active_until">Aktiv bis %1$s</string>
     <string name="times">Uhrzeiten</string>
     <string name="add_time">+ Zeit</string>
     <string name="every">Alle</string>
@@ -276,4 +279,21 @@
     <string name="csv_type_avoid">Ablegen</string>
     <string name="csv_yes">ja</string>
     <string name="csv_no">nein</string>
+
+    <!-- Routinen -->
+    <string name="tab_routines">Routinen</string>
+    <string name="add_routine">Routine hinzufügen</string>
+    <string name="routines_empty">Noch keine Routinen.
+Eine Routine ist eine einfache Liste, zum Beispiel deine Morgen- oder Abendroutine. Tippe auf einen Schritt, um ihn durchzustreichen.</string>
+    <string name="routine_new_title">Neue Routine</string>
+    <string name="routine_edit_title">Routine bearbeiten</string>
+    <string name="routine_title_hint">Morgenroutine</string>
+    <string name="routine_steps">Schritte</string>
+    <string name="routine_steps_hint">Aufstehen
+Bad
+Frühstücken</string>
+    <string name="routine_steps_help">Ein Schritt pro Zeile</string>
+    <string name="routine_no_steps">Noch keine Schritte. Tippen zum Hinzufügen.</string>
+    <string name="routine_reset">Alle zurücksetzen</string>
+    <string name="delete_routine_title">„%1$s“ löschen?</string>
 </resources>

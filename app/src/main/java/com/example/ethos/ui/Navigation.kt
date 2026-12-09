@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -34,6 +35,8 @@ import com.example.ethos.ui.habits.HabitEditScreen
 import com.example.ethos.ui.habits.HabitsScreen
 import com.example.ethos.ui.reminders.ReminderEditScreen
 import com.example.ethos.ui.reminders.RemindersScreen
+import com.example.ethos.ui.routines.RoutineEditScreen
+import com.example.ethos.ui.routines.RoutinesScreen
 import com.example.ethos.ui.settings.SettingsScreen
 import com.example.ethos.ui.stats.HabitDetailScreen
 import com.example.ethos.ui.stats.StatsScreen
@@ -44,6 +47,8 @@ object Routes {
     const val HABITS = "habits"
     const val STATS = "stats"
     const val REMINDERS = "reminders"
+    const val ROUTINES = "routines"
+    const val ROUTINE_EDIT = "routine_edit/{id}"
     const val HABIT_EDIT = "habit_edit/{id}"
     const val HABIT_DETAIL = "habit_detail/{id}"
     const val REMINDER_EDIT = "reminder_edit/{id}"
@@ -52,6 +57,7 @@ object Routes {
     fun habitEdit(id: Long = -1L) = "habit_edit/$id"
     fun habitDetail(id: Long) = "habit_detail/$id"
     fun reminderEdit(id: Long = -1L) = "reminder_edit/$id"
+    fun routineEdit(id: Long = -1L) = "routine_edit/$id"
 }
 
 private data class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
@@ -59,6 +65,7 @@ private data class Tab(val route: String, @StringRes val label: Int, val icon: I
 private val tabs = listOf(
     Tab(Routes.TODAY, R.string.tab_today, Icons.Default.CheckCircle),
     Tab(Routes.HABITS, R.string.tab_habits, Icons.AutoMirrored.Filled.List),
+    Tab(Routes.ROUTINES, R.string.tab_routines, Icons.Default.Refresh),
     Tab(Routes.STATS, R.string.tab_stats, Icons.Default.DateRange),
     Tab(Routes.REMINDERS, R.string.tab_reminders, Icons.Default.Notifications),
 )
@@ -117,6 +124,15 @@ fun EthosRoot() {
                     onAddHabit = { nav.navigate(Routes.habitEdit()) },
                     onEditHabit = { nav.navigate(Routes.habitEdit(it)) },
                 )
+            }
+            composable(Routes.ROUTINES) {
+                RoutinesScreen(
+                    onAddRoutine = { nav.navigate(Routes.routineEdit()) },
+                    onEditRoutine = { nav.navigate(Routes.routineEdit(it)) },
+                )
+            }
+            composable(Routes.ROUTINE_EDIT, arguments = idArg) {
+                RoutineEditScreen(onBack = { nav.popBackStack() })
             }
             composable(Routes.STATS) {
                 StatsScreen(onOpenHabit = { nav.navigate(Routes.habitDetail(it)) })

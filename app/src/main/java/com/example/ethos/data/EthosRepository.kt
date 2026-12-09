@@ -2,11 +2,13 @@ package com.example.ethos.data
 
 import androidx.room.withTransaction
 import com.example.ethos.domain.HabitLogic
+import com.example.ethos.domain.ReminderPlanner
 import com.example.ethos.domain.ScheduleExceptions
 import com.example.ethos.domain.toExceptionIndex
 import com.example.ethos.domain.toIndex
 import com.example.ethos.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalDate
 
 data class TodayEntry(
@@ -26,6 +28,7 @@ class EthosRepository(
     private val reminders = db.reminderDao()
     private val notes = db.noteDao()
     private val exceptions = db.exceptionDao()
+    private val routines = db.routineDao()
 
     // ---- Habits ----
     fun observeActiveHabits(): Flow<List<HabitWithSchedule>> = habits.observeHabits(false)
@@ -80,6 +83,22 @@ class EthosRepository(
         habits.setSortOrder(b.id, a.sortOrder)
     }
 
+    // ---- Routines ----
+    fun observeRoutines(): Flow<List<Routine>> = routines.observeAll()
+    suspend fun getRoutine(id: Long): Routine? = routines.getById(id)
+
+    suspend fun saveRoutine(routine: Routine) {
+        if (routine.id == 0L) routines.insert(routine.copy(sortOrder = routines.nextSortOrder()))
+        else routines.update(routine)
+    }
+
+    suspend fun deleteRoutine(id: Long) = routines.deleteById(id)
+
+    suspend fun swapRoutineOrder(a: Routine, b: Routine) = db.withTransaction {
+        routines.setSortOrder(a.id, b.sortOrder)
+        routines.setSortOrder(b.id, a.sortOrder)
+    }
+
     // ---- Logs ----
     fun observeAllLogs(): Flow<List<HabitLog>> = logs.observeAll()
 
@@ -115,6 +134,8 @@ class EthosRepository(
     suspend fun getReminder(id: Long): Reminder? = reminders.getById(id)
 
     suspend fun saveReminder(reminder: Reminder) {
+        // A notification still shown for the old settings (e.g. a persistent one) is replaced.
+        if (reminder.id != 0L) scheduler.dismissNotification(reminder.id)
         val id = if (reminder.id == 0L) {
             reminders.insert(reminder)
         } else {
@@ -126,6 +147,7 @@ class EthosRepository(
 
     suspend fun deleteReminder(reminder: Reminder) {
         scheduler.cancel(reminder.id)
+        scheduler.dismissNotification(reminder.id)
         reminders.delete(reminder)
     }
 
@@ -149,6 +171,25 @@ class EthosRepository(
             null
         }
         reminders.setNextTrigger(reminder.id, next)
+        if (reminder.mode == ReminderMode.PERSISTENT) syncPersistent(reminder, silent = true)
+    }
+
+    /**
+     * PERSISTENT: shows the ongoing notification while its time window is active and removes it otherwise.
+     * Habit-bound reminders stay hidden for archived habits and habits already done today.
+     */
+    suspend fun syncPersistent(reminder: Reminder, silent: Boolean) {
+        val end = ReminderPlanner.activeWindowEnd(reminder, Instant.now())
+        val habit = reminder.habitId?.let { habits.getById(it) }?.habit
+        val hidden = reminder.habitId != null &&
+            (habit == null || habit.isArchived || statusOn(habit.id, LocalDate.now()) == LogStatus.COMPLETED)
+        if (end == null || hidden) {
+            scheduler.dismissNotification(reminder.id)
+            scheduler.cancelPersistentEnd(reminder.id)
+            return
+        }
+        scheduler.showPersistent(reminder, habit?.title, canComplete = habit?.type == HabitType.BUILD, silent = silent)
+        scheduler.schedulePersistentEnd(reminder.id, end.toEpochMilli())
     }
 
     /** Counts one shown notification for today, then plans the next one (respecting the daily limit). */
@@ -202,6 +243,7 @@ class EthosRepository(
         reminders = reminders.getAll(),
         notes = notes.getAll(),
         exceptions = exceptions.getAll(),
+        routines = routines.getAll(),
     )
 
     /** Replaces all data with the snapshot. Rows pointing to unknown habits are skipped. */
@@ -217,6 +259,8 @@ class EthosRepository(
             notes.insertAll(s.notes.filter { it.habitId in ids })
             exceptions.insertAll(s.exceptions.filter { it.habitId in ids })
             reminders.insertAll(s.reminders.filter { it.habitId == null || it.habitId in ids })
+            routines.deleteAll()
+            routines.insertAll(s.routines)
         }
         rescheduleAll()
     }

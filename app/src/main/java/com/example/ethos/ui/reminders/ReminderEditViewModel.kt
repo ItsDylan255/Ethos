@@ -13,6 +13,7 @@ import com.example.ethos.data.ReminderMode
 import com.example.ethos.data.daysToCsv
 import com.example.ethos.data.parseDays
 import com.example.ethos.domain.ReminderPlanner
+import com.example.ethos.domain.isInterval
 import com.example.ethos.ui.TIME_FMT
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -75,7 +76,7 @@ class ReminderEditViewModel(
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {
             val f = form
-            val min = if (f.mode == ReminderMode.FIXED_TIMES) null else f.intervalMin
+            val min = if (f.mode.isInterval) f.intervalMin else null
             val max = if (f.mode == ReminderMode.RANDOM_INTERVAL) f.intervalMax.coerceAtLeast(f.intervalMin) else null
             repo.saveReminder(
                 Reminder(
@@ -94,7 +95,7 @@ class ReminderEditViewModel(
                     } else null,
                     snoozeMinutes = f.snoozeMinutes,
                     pausedUntil = f.pausedUntil,
-                    maxPerDay = if (f.mode == ReminderMode.FIXED_TIMES) null else f.maxPerDay,
+                    maxPerDay = if (f.mode.isInterval) f.maxPerDay else null,
                     firedDate = f.firedDate,
                     firedCount = f.firedCount,
                 ),

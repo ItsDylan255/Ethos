@@ -142,6 +142,7 @@ fun ReminderEditScreen(
                         ReminderMode.FIXED_TIMES to stringResource(R.string.mode_fixed),
                         ReminderMode.FIXED_INTERVAL to stringResource(R.string.mode_interval),
                         ReminderMode.RANDOM_INTERVAL to stringResource(R.string.mode_random),
+                        ReminderMode.PERSISTENT to stringResource(R.string.mode_persistent),
                     ).forEach { (mode, label) ->
                         FilterChip(
                             selected = form.mode == mode,
@@ -203,6 +204,16 @@ fun ReminderEditScreen(
                     WindowFields(form.windowStart, form.windowEnd) { s, e -> vm.update { it.copy(windowStart = s, windowEnd = e) } }
                     DailyLimitFields(form.maxPerDay) { v -> vm.update { it.copy(maxPerDay = v) } }
                 }
+
+                ReminderMode.PERSISTENT -> Column {
+                    WindowFields(form.windowStart, form.windowEnd) { s, e -> vm.update { it.copy(windowStart = s, windowEnd = e) } }
+                    Text(
+                        stringResource(R.string.persistent_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
             }
 
           }
@@ -213,12 +224,14 @@ fun ReminderEditScreen(
                 WeekdayPicker(form.weekdays, onChange = { v -> vm.update { it.copy(weekdays = v) } })
             }
 
-            IntStepper(
-                label = stringResource(R.string.snooze_after),
-                value = form.snoozeMinutes,
-                onChange = { v -> vm.update { it.copy(snoozeMinutes = v) } },
-                step = 5, min = 5, max = 120, suffix = stringResource(R.string.suffix_min),
-            )
+            if (form.mode != ReminderMode.PERSISTENT) {
+                IntStepper(
+                    label = stringResource(R.string.snooze_after),
+                    value = form.snoozeMinutes,
+                    onChange = { v -> vm.update { it.copy(snoozeMinutes = v) } },
+                    step = 5, min = 5, max = 120, suffix = stringResource(R.string.suffix_min),
+                )
+            }
           }
         }
     }

@@ -29,7 +29,7 @@ object ReminderPlanner {
             val date = firstDay.plusDays(offset)
             if (date.dayOfWeek.value !in allowed) continue
             // Daily limit (interval modes): once reached, continue on the next day.
-            val limit = if (reminder.mode == ReminderMode.FIXED_TIMES) null else reminder.maxPerDay
+            val limit = if (reminder.mode.isInterval) reminder.maxPerDay else null
             val firedThatDay = if (reminder.firedDate == date.toString()) reminder.firedCount else 0
             if (limit != null && firedThatDay >= limit) continue
             val windowStart = at(date, start, zone)
@@ -58,8 +58,31 @@ object ReminderPlanner {
                     val t = base.plusSeconds(delayMin * 60L)
                     if (!t.isAfter(windowEnd)) t else null
                 }
+
+                // Fires at the start of the window; the notification then stays until the window ends.
+                ReminderMode.PERSISTENT -> windowStart.takeIf { it.isAfter(from) }
             }
             if (candidate != null) return candidate
+        }
+        return null
+    }
+
+    /**
+     * PERSISTENT only: end of the window [now] lies in, or null when no window is active right now
+     * (disabled, paused, other weekday or outside the time window). Windows may cross midnight.
+     */
+    fun activeWindowEnd(reminder: Reminder, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Instant? {
+        if (reminder.mode != ReminderMode.PERSISTENT || !reminder.isEnabled) return null
+        if ((reminder.pausedUntil ?: 0L) > now.toEpochMilli()) return null
+        val allowed = parseDays(reminder.weekdays).ifEmpty { (1..7).toSet() }
+        val start = parseTime(reminder.startTime) ?: LocalTime.of(9, 0)
+        val end = parseTime(reminder.endTime) ?: LocalTime.of(21, 0)
+        val today = now.atZone(zone).toLocalDate()
+        for (date in listOf(today.minusDays(1), today)) {
+            if (date.dayOfWeek.value !in allowed) continue
+            val windowStart = at(date, start, zone)
+            val windowEnd = if (end.isAfter(start)) at(date, end, zone) else at(date.plusDays(1), end, zone)
+            if (!now.isBefore(windowStart) && now.isBefore(windowEnd)) return windowEnd
         }
         return null
     }
@@ -72,3 +95,7 @@ object ReminderPlanner {
     private fun at(date: LocalDate, time: LocalTime, zone: ZoneId): Instant =
         date.atTime(time).atZone(zone).toInstant()
 }
+
+/** Modes that repeat within a time window (and may have a daily limit). */
+val ReminderMode.isInterval: Boolean
+    get() = this == ReminderMode.FIXED_INTERVAL || this == ReminderMode.RANDOM_INTERVAL

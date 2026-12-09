@@ -15,6 +15,7 @@ import com.example.ethos.R
 import com.example.ethos.data.HabitType
 import com.example.ethos.data.LogStatus
 import com.example.ethos.data.Reminder
+import com.example.ethos.data.ReminderMode
 import com.example.ethos.data.localized
 import com.example.ethos.watch.WatchSync
 import kotlinx.coroutines.CoroutineScope
@@ -32,9 +33,20 @@ object ReminderNotifier {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** [canComplete]: the reminder belongs to a habit you build that is not done today -> "done" button. */
+    /**
+     * [canComplete]: the reminder belongs to a habit you build that is not done today -> "done" button.
+     * [persistent]: ongoing notification without snooze; swiping it away shows it again (see receiver).
+     * [silent]: refresh without sound or vibration.
+     */
     @SuppressLint("MissingPermission") // areNotificationsEnabled() covers permission + settings
-    fun show(context: Context, reminder: Reminder, habitTitle: String?, canComplete: Boolean = false) {
+    fun show(
+        context: Context,
+        reminder: Reminder,
+        habitTitle: String?,
+        canComplete: Boolean = false,
+        persistent: Boolean = false,
+        silent: Boolean = false,
+    ) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         val res = context.localized().resources
@@ -60,7 +72,23 @@ object ReminderNotifier {
             .setContentTitle(title)
             .setContentText(habitTitle?.takeIf { it != title })
             .setContentIntent(open)
-            .setAutoCancel(true)
+            .setAutoCancel(!persistent)
+        if (persistent) {
+            // Android 14+ lets users swipe away even ongoing notifications; the delete intent puts it back.
+            val dismissed = PendingIntent.getBroadcast(
+                context,
+                (reminder.id + ReminderScheduler.NOTIFICATION_DISMISSED_OFFSET).toInt(),
+                Intent(context, ReminderReceiver::class.java)
+                    .setAction(ReminderScheduler.ACTION_PERSISTENT_DISMISSED)
+                    .putExtra(ReminderScheduler.EXTRA_ID, reminder.id),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            builder.setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setSilent(silent)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setDeleteIntent(dismissed)
+        }
         // Actions are mirrored to the watch, so the done button works there as well.
         if (canComplete) {
             val done = PendingIntent.getBroadcast(
@@ -73,7 +101,7 @@ object ReminderNotifier {
             )
             builder.addAction(0, res.getString(R.string.status_done), done)
         }
-        builder.addAction(0, res.getString(R.string.snooze_action, reminder.snoozeMinutes), snooze)
+        if (!persistent) builder.addAction(0, res.getString(R.string.snooze_action, reminder.snoozeMinutes), snooze)
         manager.notify(reminder.id.toInt(), builder.build())
     }
 }
@@ -109,8 +137,21 @@ class ReminderReceiver : BroadcastReceiver() {
                 WatchSync.push(app)
             }
 
+            ReminderScheduler.ACTION_PERSISTENT_END -> {
+                NotificationManagerCompat.from(app).cancel(id.toInt())
+            }
+
+            ReminderScheduler.ACTION_PERSISTENT_DISMISSED -> {
+                container.repository.syncPersistent(reminder, silent = true)
+            }
+
             ReminderScheduler.ACTION_FIRE, ReminderScheduler.ACTION_FIRE_SNOOZED -> {
                 if (!reminder.isEnabled) return
+                if (reminder.mode == ReminderMode.PERSISTENT) {
+                    container.repository.syncPersistent(reminder, silent = false)
+                    container.repository.registerFire(reminder)
+                    return
+                }
                 val habit = reminder.habitId?.let { container.repository.getHabit(it) }?.habit
                 // Habit-bound reminders stay silent for archived habits and for habits already done today.
                 val doneToday = habit != null &&

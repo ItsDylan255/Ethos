@@ -57,6 +57,7 @@ fun reminderSummary(r: Reminder): String {
             val min = r.minIntervalMinutes ?: 30
             stringResource(R.string.reminder_random, min, r.maxIntervalMinutes ?: min) + " · $window$limit"
         }
+        ReminderMode.PERSISTENT -> stringResource(R.string.mode_persistent) + " · $window"
     }
     val days = parseDays(r.weekdays)
     val dayText = if (days.size == 7 || days.isEmpty()) stringResource(R.string.reminder_daily)
