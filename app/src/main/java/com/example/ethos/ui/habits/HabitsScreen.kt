@@ -38,7 +38,6 @@ import com.example.ethos.R
 import com.example.ethos.data.HabitType
 import com.example.ethos.data.HabitWithSchedule
 import com.example.ethos.ui.AppViewModelProvider
-import com.example.ethos.ui.components.DragHandle
 import com.example.ethos.ui.components.EmptyState
 import com.example.ethos.ui.components.EthosCard
 import com.example.ethos.ui.components.EthosTopBar
@@ -83,7 +82,6 @@ fun HabitsScreen(
                 HabitCard(
                     hs = hs,
                     modifier = reorderableItem(reorder, hs),
-                    handle = { DragHandle(reorder, hs) },
                     onClick = { if (!reorder.isDragging) onEditHabit(hs.habit.id) },
                     menu = { close ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { close(); onEditHabit(hs.habit.id) })
@@ -138,16 +136,14 @@ private fun HabitCard(
     menu: @Composable (close: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
-    handle: (@Composable () -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     EthosCard(
         modifier = modifier.alpha(if (dimmed) 0.6f else 1f),
         onClick = onClick,
-        contentPadding = PaddingValues(start = if (handle == null) 14.dp else 4.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+        contentPadding = PaddingValues(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            handle?.invoke()
             TypeBadge(hs.habit.type)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

@@ -33,7 +33,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ethos.R
 import com.example.ethos.domain.ReminderPlanner
 import com.example.ethos.ui.AppViewModelProvider
-import com.example.ethos.ui.components.DragHandle
 import com.example.ethos.ui.components.EmptyState
 import com.example.ethos.ui.components.EthosCard
 import com.example.ethos.ui.components.EthosTopBar
@@ -83,7 +82,6 @@ fun RemindersScreen(
                         vm = vm,
                         onClick = { if (!reorder.isDragging) onEditReminder(item.reminder.id) },
                         modifier = reorderableItem(reorder, item),
-                        handle = { DragHandle(reorder, item) },
                     )
                 }
             }
@@ -97,7 +95,6 @@ private fun ReminderCard(
     vm: RemindersViewModel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    handle: @Composable () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val r = item.reminder
@@ -115,11 +112,10 @@ private fun ReminderCard(
     EthosCard(
         modifier = modifier,
         onClick = onClick,
-        contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            handle()
-            Column(Modifier.weight(1f).padding(start = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(r.title.ifBlank { item.habitTitle ?: stringResource(R.string.reminder_default_title) }, style = MaterialTheme.typography.titleMedium)
                 Text(
                     listOfNotNull(item.habitTitle?.takeIf { r.title.isNotBlank() }, reminderSummary(r)).joinToString(" · "),

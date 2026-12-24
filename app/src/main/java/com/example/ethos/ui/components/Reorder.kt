@@ -1,18 +1,13 @@
 package com.example.ethos.ui.components
 
 import androidx.compose.animation.core.animate
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,9 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -158,7 +151,7 @@ fun <T> rememberReorderState(source: List<T>, key: (T) -> Any, onDrop: (List<T>)
     return state
 }
 
-/** Makes a list item movable: hold it anywhere, or pull its [DragHandle]. */
+/** Makes a list item movable: hold it anywhere, then drag. */
 @Composable
 fun <T> LazyItemScope.reorderableItem(state: ReorderState<T>, item: T): Modifier {
     val haptics = LocalHapticFeedback.current
@@ -188,29 +181,4 @@ fun <T> LazyItemScope.reorderableItem(state: ReorderState<T>, item: T): Modifier
                 onDragCancel = state::end,
             ) { change, amount -> change.consume(); state.drag(amount.y) }
         }
-}
-
-/** Grip dots; dragging them moves the item right away, without holding first. */
-@Composable
-fun <T> DragHandle(state: ReorderState<T>, item: T, modifier: Modifier = Modifier) {
-    val haptics = LocalHapticFeedback.current
-    val current by rememberUpdatedState(item)
-    val color = MaterialTheme.colorScheme.outline
-    Box(
-        modifier.size(width = 32.dp, height = 48.dp).pointerInput(state) {
-            detectDragGestures(
-                onDragStart = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); state.start(current) },
-                onDragEnd = state::end,
-                onDragCancel = state::end,
-            ) { change, amount -> change.consume(); state.drag(amount.y) }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size(width = 10.dp, height = 18.dp)) {
-            val r = 1.5.dp.toPx()
-            for (x in listOf(r, size.width - r)) for (y in listOf(r, size.height / 2, size.height - r)) {
-                drawCircle(color, r, Offset(x, y))
-            }
-        }
-    }
 }
