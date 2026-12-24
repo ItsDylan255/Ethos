@@ -64,6 +64,7 @@ object BackupJson {
                 .put("snoozeMinutes", r.snoozeMinutes)
                 .put("pausedUntil", r.pausedUntil ?: JSONObject.NULL)
                 .put("maxPerDay", r.maxPerDay ?: JSONObject.NULL)
+                .put("vibrate", r.vibrate).put("sortOrder", r.sortOrder)
         })
         return root.toString(2)
     }
@@ -110,6 +111,8 @@ object BackupJson {
                     fixedTimes = o.str("fixedTimes"), snoozeMinutes = o.getInt("snoozeMinutes"),
                     pausedUntil = o.long("pausedUntil"), nextTriggerAt = null,
                     maxPerDay = o.int("maxPerDay"),
+                    vibrate = o.optBoolean("vibrate", false),
+                    sortOrder = o.optInt("sortOrder", o.getInt("id")),
                 )
             },
             exceptions = root.optJSONArray("exceptions")?.objects().orEmpty().map { o ->

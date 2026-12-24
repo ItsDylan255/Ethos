@@ -41,6 +41,8 @@ data class ReminderForm(
     /** Kept so that editing does not reset today's counter. */
     val firedDate: String? = null,
     val firedCount: Int = 0,
+    val vibrate: Boolean = false,
+    val sortOrder: Int = 0,
 ) {
     val canSave: Boolean
         get() = (title.isNotBlank() || habitId != null) &&
@@ -98,6 +100,8 @@ class ReminderEditViewModel(
                     maxPerDay = if (f.mode.isInterval) f.maxPerDay else null,
                     firedDate = f.firedDate,
                     firedCount = f.firedCount,
+                    vibrate = f.vibrate,
+                    sortOrder = f.sortOrder,
                 ),
             )
             onDone()
@@ -122,4 +126,6 @@ private fun Reminder.toForm() = ReminderForm(
     maxPerDay = maxPerDay,
     firedDate = firedDate,
     firedCount = firedCount,
+    vibrate = vibrate,
+    sortOrder = sortOrder,
 )

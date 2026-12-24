@@ -24,6 +24,10 @@ class RemindersViewModel(private val repo: EthosRepository) : ViewModel() {
         reminders.map { ReminderItem(it, it.habitId?.let(titles::get)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    fun setOrder(ids: List<Long>) {
+        viewModelScope.launch { repo.setReminderOrder(ids) }
+    }
+
     fun setEnabled(reminder: Reminder, enabled: Boolean) {
         viewModelScope.launch { repo.setReminderEnabled(reminder, enabled) }
     }

@@ -38,10 +38,13 @@ import com.example.ethos.R
 import com.example.ethos.data.HabitType
 import com.example.ethos.data.HabitWithSchedule
 import com.example.ethos.ui.AppViewModelProvider
+import com.example.ethos.ui.components.DragHandle
 import com.example.ethos.ui.components.EmptyState
 import com.example.ethos.ui.components.EthosCard
 import com.example.ethos.ui.components.EthosTopBar
 import com.example.ethos.ui.components.TypeBadge
+import com.example.ethos.ui.components.rememberReorderState
+import com.example.ethos.ui.components.reorderableItem
 import com.example.ethos.ui.scheduleSummary
 
 @Composable
@@ -51,6 +54,7 @@ fun HabitsScreen(
     vm: HabitsViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val reorder = rememberReorderState(state.active, key = { it.habit.id }) { list -> vm.setOrder(list.map { it.habit.id }) }
     var deleteTarget by remember { mutableStateOf<HabitWithSchedule?>(null) }
 
     Scaffold(
@@ -68,20 +72,21 @@ fun HabitsScreen(
     ) { padding ->
         LazyColumn(
             Modifier.padding(padding),
+            state = reorder.listState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (state.active.isEmpty()) {
                 item { EmptyState(stringResource(R.string.habits_empty), Modifier.padding(vertical = 48.dp)) }
             }
-            items(state.active, key = { it.habit.id }) { hs ->
+            items(reorder.items, key = { it.habit.id }) { hs ->
                 HabitCard(
                     hs = hs,
-                    onClick = { onEditHabit(hs.habit.id) },
+                    modifier = reorderableItem(reorder, hs),
+                    handle = { DragHandle(reorder, hs) },
+                    onClick = { if (!reorder.isDragging) onEditHabit(hs.habit.id) },
                     menu = { close ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { close(); onEditHabit(hs.habit.id) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, onClick = { close(); vm.move(hs.habit.id, -1) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, onClick = { close(); vm.move(hs.habit.id, 1) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.archive)) }, onClick = { close(); vm.archive(hs.habit.id) })
                         DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { close(); deleteTarget = hs })
                     },
@@ -131,15 +136,18 @@ private fun HabitCard(
     hs: HabitWithSchedule,
     onClick: () -> Unit,
     menu: @Composable (close: () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
     dimmed: Boolean = false,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     EthosCard(
-        modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
+        modifier = modifier.alpha(if (dimmed) 0.6f else 1f),
         onClick = onClick,
-        contentPadding = PaddingValues(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+        contentPadding = PaddingValues(start = if (handle == null) 14.dp else 4.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            handle?.invoke()
             TypeBadge(hs.habit.type)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

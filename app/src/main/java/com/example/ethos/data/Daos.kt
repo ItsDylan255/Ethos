@@ -112,7 +112,7 @@ interface NoteDao {
 
 @Dao
 interface ReminderDao {
-    @Query("SELECT * FROM reminders ORDER BY id")
+    @Query("SELECT * FROM reminders ORDER BY sortOrder, id")
     fun observeAll(): Flow<List<Reminder>>
 
     @Query("SELECT * FROM reminders WHERE id = :id")
@@ -127,6 +127,12 @@ interface ReminderDao {
 
     @Query("UPDATE reminders SET nextTriggerAt = :next WHERE id = :id")
     suspend fun setNextTrigger(id: Long, next: Long?)
+
+    @Query("SELECT COALESCE(MAX(sortOrder), -1) + 1 FROM reminders")
+    suspend fun nextSortOrder(): Int
+
+    @Query("UPDATE reminders SET sortOrder = :order WHERE id = :id")
+    suspend fun setSortOrder(id: Long, order: Int)
 
     // Backup / restore
     @Query("SELECT * FROM reminders") suspend fun getAll(): List<Reminder>

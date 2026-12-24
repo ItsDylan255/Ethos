@@ -138,17 +138,6 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Form field label. */
-@Composable
-fun FormLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
-}
-
 @Composable
 fun WeekdayPicker(selected: Set<Int>, onChange: (Set<Int>) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

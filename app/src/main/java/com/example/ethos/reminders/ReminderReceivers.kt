@@ -103,6 +103,7 @@ object ReminderNotifier {
         }
         if (!persistent) builder.addAction(0, res.getString(R.string.snooze_action, reminder.snoozeMinutes), snooze)
         manager.notify(reminder.id.toInt(), builder.build())
+        if (reminder.vibrate && !silent) ReminderVibration.play(context)
     }
 }
 

@@ -77,9 +77,8 @@ class EthosRepository(
 
     suspend fun setArchived(id: Long, archived: Boolean) = habits.setArchived(id, archived)
 
-    suspend fun swapOrder(a: Habit, b: Habit) = db.withTransaction {
-        habits.setSortOrder(a.id, b.sortOrder)
-        habits.setSortOrder(b.id, a.sortOrder)
+    suspend fun setHabitOrder(ids: List<Long>) = db.withTransaction {
+        ids.forEachIndexed { index, id -> habits.setSortOrder(id, index) }
     }
 
     // ---- Logs ----
@@ -120,12 +119,16 @@ class EthosRepository(
         // A notification still shown for the old settings (e.g. a persistent one) is replaced.
         if (reminder.id != 0L) scheduler.dismissNotification(reminder.id)
         val id = if (reminder.id == 0L) {
-            reminders.insert(reminder)
+            reminders.insert(reminder.copy(sortOrder = reminders.nextSortOrder()))
         } else {
             reminders.update(reminder)
             reminder.id
         }
         rescheduleReminder(reminder.copy(id = id))
+    }
+
+    suspend fun setReminderOrder(ids: List<Long>) = db.withTransaction {
+        ids.forEachIndexed { index, id -> reminders.setSortOrder(id, index) }
     }
 
     suspend fun deleteReminder(reminder: Reminder) {

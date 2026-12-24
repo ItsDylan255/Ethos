@@ -33,10 +33,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ethos.R
 import com.example.ethos.domain.ReminderPlanner
 import com.example.ethos.ui.AppViewModelProvider
+import com.example.ethos.ui.components.DragHandle
 import com.example.ethos.ui.components.EmptyState
 import com.example.ethos.ui.components.EthosCard
 import com.example.ethos.ui.components.EthosTopBar
 import com.example.ethos.ui.components.Pill
+import com.example.ethos.ui.components.rememberReorderState
+import com.example.ethos.ui.components.reorderableItem
 import com.example.ethos.ui.localizedFormatter
 import com.example.ethos.ui.reminderSummary
 import java.time.Instant
@@ -51,6 +54,7 @@ fun RemindersScreen(
     vm: RemindersViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val items by vm.items.collectAsStateWithLifecycle()
+    val reorder = rememberReorderState(items, key = { it.reminder.id }) { list -> vm.setOrder(list.map { it.reminder.id }) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -69,11 +73,18 @@ fun RemindersScreen(
         } else {
             LazyColumn(
                 Modifier.padding(padding),
+                state = reorder.listState,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(items, key = { it.reminder.id }) { item ->
-                    ReminderCard(item, vm, onClick = { onEditReminder(item.reminder.id) })
+                items(reorder.items, key = { it.reminder.id }) { item ->
+                    ReminderCard(
+                        item = item,
+                        vm = vm,
+                        onClick = { if (!reorder.isDragging) onEditReminder(item.reminder.id) },
+                        modifier = reorderableItem(reorder, item),
+                        handle = { DragHandle(reorder, item) },
+                    )
                 }
             }
         }
@@ -81,7 +92,13 @@ fun RemindersScreen(
 }
 
 @Composable
-private fun ReminderCard(item: ReminderItem, vm: RemindersViewModel, onClick: () -> Unit) {
+private fun ReminderCard(
+    item: ReminderItem,
+    vm: RemindersViewModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    handle: @Composable () -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
     val r = item.reminder
     var menu by remember { mutableStateOf(false) }
@@ -96,11 +113,13 @@ private fun ReminderCard(item: ReminderItem, vm: RemindersViewModel, onClick: ()
         else -> stringResource(R.string.reminder_nothing) to cs.onSurfaceVariant
     }
     EthosCard(
+        modifier = modifier,
         onClick = onClick,
-        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        contentPadding = PaddingValues(start = 4.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            handle()
+            Column(Modifier.weight(1f).padding(start = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(r.title.ifBlank { item.habitTitle ?: stringResource(R.string.reminder_default_title) }, style = MaterialTheme.typography.titleMedium)
                 Text(
                     listOfNotNull(item.habitTitle?.takeIf { r.title.isNotBlank() }, reminderSummary(r)).joinToString(" · "),

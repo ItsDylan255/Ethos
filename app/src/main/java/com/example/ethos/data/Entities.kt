@@ -123,6 +123,9 @@ data class Reminder(
     /** Day (ISO date) and number of notifications already shown that day. */
     val firedDate: String? = null,
     val firedCount: Int = 0,
+    /** Vibrate noticeably when the reminder appears (see ReminderVibration). */
+    val vibrate: Boolean = false,
+    val sortOrder: Int = 0,
 )
 
 /** One free-text note per habit and day; independent of whether a status was logged. */

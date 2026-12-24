@@ -34,10 +34,5 @@ class HabitsViewModel(private val repo: EthosRepository) : ViewModel() {
     fun restore(habitId: Long) = viewModelScope.launch { repo.setArchived(habitId, false) }
     fun delete(habitId: Long) = viewModelScope.launch { repo.deleteHabit(habitId) }
 
-    fun move(habitId: Long, delta: Int) {
-        val list = uiState.value.active
-        val index = list.indexOfFirst { it.habit.id == habitId }
-        val other = list.getOrNull(index + delta) ?: return
-        viewModelScope.launch { repo.swapOrder(list[index].habit, other.habit) }
-    }
+    fun setOrder(ids: List<Long>) = viewModelScope.launch { repo.setHabitOrder(ids) }
 }
